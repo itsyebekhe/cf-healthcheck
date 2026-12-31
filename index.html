@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>cf-healthcheck ⚡</title>
+<style>
+body{font-family:Tahoma,sans-serif;background:#0b1020;color:#eef2ff;display:flex;min-height:100vh;align-items:center;justify-content:center;margin:0;padding:20px}
+.card{max-width:520px;width:100%} h1{text-align:center}
+input{width:100%;padding:14px;border-radius:12px;border:1px solid #334155;background:#111a33;color:#fff;margin:8px 0;box-sizing:border-box}
+button{width:100%;padding:16px;border:0;border-radius:12px;background:#f38020;color:#fff;font-weight:700;font-size:1.05rem;cursor:pointer}
+#out{white-space:pre-wrap;background:#111a33;border-radius:12px;padding:16px;margin-top:16px;line-height:2;min-height:60px}
+small{color:#7c86a8}
+</style>
+</head>
+<body>
+<div class="card">
+<h1>cf-healthcheck ⚡</h1>
+<p>توکن API کلودفلر رو وارد کن تا بگیم اکانت محدوده یا فقط ورکرت مشکل داره.</p>
+<input id="token" type="password" placeholder="Cloudflare API Token">
+<input id="account" placeholder="Account ID">
+<button onclick="check()">بررسی کن</button>
+<div id="out">منتظر بررسی…</div>
+<small>توکن فقط توی مرورگر خودت استفاده می‌شه و جایی ذخیره نمی‌شه.</small>
+</div>
+<script>
+async function check(){
+  const token=document.getElementById('token').value.trim();
+  const account=document.getElementById('account').value.trim();
+  const out=document.getElementById('out');
+  if(!token||!account){out.textContent='توکن و Account ID رو وارد کن.';return;}
+  out.textContent='در حال بررسی…';
+  try{
+    const r=await fetch(`https://api.cloudflare.com/client/v4/accounts/${account}/pages/projects`,{headers:{Authorization:`Bearer ${token}`}});
+    const j=await r.json();
+    out.textContent=j.success?`✅ اکانت در دسترسه. پروژه‌های Pages: ${(j.result||[]).map(p=>p.name).join(', ')||'ندارد'}`:`❌ خطا: ${JSON.stringify(j.errors)}`;
+  }catch(e){out.textContent='❌ اتصال برقرار نشد: '+e.message;}
+}
+</script>
+</body>
+</html>
